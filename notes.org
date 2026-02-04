@@ -3,15 +3,15 @@
 
 * Training Design
 ** Goals
-1. Demostrate what RAG is and why it is useful
+1. Demonstrate what RAG is and why it is useful
   - RAG is useful as it allows LLMs to have access to domain specific datasets that can increase its effectiveness for a given task or environment.
 2. So people how to build a simple RAG assistant llm with langchain
 ** Approach
-To do this, I decided on the format of a trivia contest, to be answered by the langchain assisted LLM. However, normal trivia is likley to be in the training set of most models, so I opted for a specialized set of questions. In this case, I chose to base my questions of off the 1855 translations of Pliny the Elder's /Naturalis Historia/. In addition to being public domain and easily accessible on Project Gutenburg, this specific choice provides me with two layers of ofuscation:
-1. Many of the facts in the /Naturalis Historia/ are bad data in terms of normal LLM usage. If ChatGPT told you that the Scorpions of certain regions only harm the natives of that region, it would be considered a halluncination. But in the context of the /Naturlis Historia/ this is a completely valid and true fact.
+To do this, I decided on the format of a trivia contest, to be answered by the langchain assisted LLM. However, normal trivia is likely to be in the training set of most models, so I opted for a specialized set of questions. In this case, I chose to base my questions of off the 1855 translations of Pliny the Elder's /Naturalis Historia/. In addition to being public domain and easily accessible on Project Gutenberg, this specific choice provides me with two layers of obfuscation:
+1. Many of the facts in the /Naturalis Historia/ are bad data in terms of normal LLM usage. If ChatGPT told you that the Scorpions of certain regions only harm the natives of that region, it would be considered a hallucination. But in the context of the /Naturalis Historia/ this is a completely valid and true fact.
 2. This particular translation is quite old, and has many names of people and places spelled quite differently than how we would commonly render them today. This provides a further distance between possible questions and answers, as LLMS will likely be unable to link the correct persons and places with the more recent writings on these subject[fn:1]s.
 ** Benchmarks:
-In order to make sure this approach would have the desired affect, I wanted to benchmark my Pliny's trivia on existing AI models. To do so, I used the following prompt and questions. The correct answer for each question is marked with <-. See addition informaiton on how I came of with these questions.
+In order to make sure this approach would have the desired affect, I wanted to benchmark my Pliny's trivia on existing AI models. To do so, I used the following prompt and questions. The correct answer for each question is marked with <-. See addition information on how I came of with these questions.
 
 - Prompt: You are a contestant on a trivia show and have received the following multiple choice question. What is the correct option and why?
 1. What notions do Elephants possess to a degree rare among men?
@@ -31,10 +31,10 @@ In order to make sure this approach would have the desired affect, I wanted to b
         D: None of the other answers. <- (Mutianus is credited with teaching an Elephant to write Greek letters)
 *** ChatGPT
 1/3 correct.
-Correctly got Honesty Prudence and Equity, but actually overcorrected on Ajax, preferring the latinized Aiax and selecting "None." It also completely failed to pick up on Mutianus's teaching elephants greek and selected "plowing fields."
+Correctly got Honesty Prudence and Equity, but actually over corrected on Ajax, preferring the latinized Aiax and selecting "None." It also completely failed to pick up on Mutianus's teaching elephants Greek and selected "plowing fields."
 *** Claude
 2/3 correct*
-Claude was able to get questions 1 and 2 correct, however it did so by citing some renneaisnce era papers by Michel de Montaigne. It also failed to cite the Greek letters incident correctly, though it selected tightrope walking instead.
+Claude was able to get questions 1 and 2 correct, however it did so by citing some Renaissance era papers by Michel de Montaigne. It also failed to cite the Greek letters incident correctly, though it selected tight rope walking instead.
 *** Local LLama3 no RAG
 2/3 *
 The first question was answered correctly, but quoted the wrote source (in this case Aristotle's /Historia Animalium/). The second question it missed completely, and the third it got correct, but again for the wrong reasons. It conflated Mutianus with Marcus Valerius Martialis, a different historical figure.
@@ -66,7 +66,7 @@ We will give participants access to a large version of pliny_facts.csv as the RA
 **** Bare Minimum Effort
 Participants create a bot with which has access to pliny_facts.csv
 **** Average Effort
-Participants create a bot which they can manually ask a question and then deliver a reponse to the trivia question manually based on the answer.
+Participants create a bot which they can manually ask a question and then deliver a manual response to the trivia question manually based on the answer.
 **** High Effort
 Participants create a bot which can ingest the JSON formatted questions and return an answer key.
 
@@ -78,11 +78,11 @@ I generated the questions as follows:
 3. I passed each chapter to an LLM prompt to extract 5 facts and store each fact in a document alongside it's book and chapter (pliny_facts.csv)
 4. For each fact, I used another LLM prompt to generate a trivia question and correct answer
    a. most of these were complete garbage, but I was going to volume
-5. I culled out three good questions and created the multiple choice options manually. I chose these specifically to give the LLMS a hard time and confuse them.
+5. I culled out three good questions and created the multiple choice options manually. I attempted to chose options which I thought would give base LLMS a hard time and confuse them.
 
 * Fun issues with LLM generation
-1. Context matters alot.
-   - Early generation of questions would halucinate the subject of the question using a mix of the source text and my model's base training:
+1. Context matters a lot.
+   - Early generation of questions would hallucinate the subject of the question using a mix of the source text and my model's base training:
    - Example: One of the facts about elephants is "It understands the language of its country, it obeys commands, and it remembers all the duties which it has been taught." However whenever I passed this sentence into create a question, it would usually generate a something along the lines of "This is a common description of a dog." Since those traits are commonly associated with dogs in modern science, not with elephants.
    - Had to ensure that it new these facts were tied to specified subjects.
 2. LLMs sometimes don't want to use JSON
